@@ -19,7 +19,7 @@
 
 ## 二、场景概览
 
-![场景总览](docs/shot-00-overview.png)
+![场景总览](docs/shot-00-overview.jpg)
 
 场景共 **7 个物体、2 个光源**，地面接收阴影：
 
@@ -58,11 +58,11 @@ $$
 
 | 仅环境光 | 仅漫反射 |
 | --- | --- |
-| ![仅环境光](docs/shot-01-ambient.png) | ![仅漫反射](docs/shot-02-diffuse.png) |
+| ![仅环境光](docs/shot-01-ambient.jpg) | ![仅漫反射](docs/shot-02-diffuse.jpg) |
 
 | 仅镜面项 | 三者全开 |
 | --- | --- |
-| ![仅镜面](docs/shot-03-specular.png) | ![全开](docs/shot-04-all.png) |
+| ![仅镜面](docs/shot-03-specular.jpg) | ![全开](docs/shot-04-all.jpg) |
 
 - **仅环境光**：所有表面退化为常色，没有任何明暗变化，可清楚看到“环境项只与材质有关，与光源方向无关”
 - **仅漫反射**：出现明确的明暗过渡与投影，但表面没有亮斑
@@ -73,7 +73,7 @@ $$
 
 三个物体使用 `gl.texImage2D` 上传的位图纹理（由 Canvas 2D 程序化绘制：石砖、红砖、木纹），每个顶点携带 `aUV` 属性，片元着色器采样后与材质基色相乘。
 
-![UV 数据流](docs/fig-uv.png)
+![UV 数据流](docs/fig-uv.jpg)
 
 数据流三步：
 
@@ -94,7 +94,7 @@ $$
 
 ### 4. 阴影贴图两遍渲染
 
-![阴影两遍原理](docs/fig-shadow.png)
+![阴影两遍原理](docs/fig-shadow.jpg)
 
 **Pass 1（深度图）**：把虚拟相机放到光源位置（`lightEye = center + L * 30`），用正交投影 `ortho(-area, area, -area, area, 1, 70)` 渲染整个场景，只写深度：
 
@@ -112,7 +112,7 @@ $$
 
 | 开启阴影 | 关闭阴影 |
 | --- | --- |
-| ![开启阴影](docs/shot-04-all.png) | ![关闭阴影](docs/shot-05-shadowoff.png) |
+| ![开启阴影](docs/shot-04-all.jpg) | ![关闭阴影](docs/shot-05-shadowoff.jpg) |
 
 ### 5. 鼠标点击拾取（颜色编码）
 
@@ -121,7 +121,7 @@ $$
 - 命中后：① 在下拉框与面板切到该物体的材质参数；② 主渲染中给该物体加一圈蓝色 **rim 高亮**（`uSelected`）
 - 拖拽（超过 4px）视为旋转视角，不会误触发拾取；滚轮缩放
 
-![拾取高亮](docs/shot-06-pick.png)
+![拾取高亮](docs/shot-06-pick.jpg)
 
 ---
 
@@ -136,7 +136,7 @@ $$
 
 | Phong | Blinn–Phong |
 | --- | --- |
-| ![Phong](docs/shot-07-phong-near.png) | ![Blinn](docs/shot-08-blinn-near.png) |
+| ![Phong](docs/shot-07-phong-near.jpg) | ![Blinn](docs/shot-08-blinn-near.jpg) |
 
 Blinn 用半程向量代替反射向量，同样的高光指数下高光斑更大更柔和，且省去一次 `reflect` 计算；在掠射角处 Blinn 的高光不会像 Phong 那样突然消失。二者在 `n` 较大时视觉接近，本项目将 `n` 调到 56~160 区间对比观察。
 
