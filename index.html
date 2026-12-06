@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>AP3 · 光照与纹理场景 | WebGL 2.0</title>
+<link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+<div id="app">
+  <main id="stage">
+    <canvas id="glcanvas"></canvas>
+    <div id="hud">
+      <span id="hudFps">-- FPS</span>
+      <span id="hudRes">--</span>
+    </div>
+    <div id="toast">未选中物体：单击画面中的物体进行拾取</div>
+  </main>
+
+  <aside id="panel">
+    <header>
+      <h1>AP3 · 光照与纹理场景</h1>
+      <p class="sub">手写 Phong · 位图纹理 / 立方体环境贴图 · 阴影贴图 · 颜色编码拾取</p>
+    </header>
+
+    <section class="card">
+      <h2>物体与拾取</h2>
+      <div class="row">
+        <label for="objSelect">当前物体</label>
+        <select id="objSelect"></select>
+      </div>
+      <p class="hint">左键<b>单击</b>物体即选中（按住拖动是旋转视角，滚轮缩放）。</p>
+    </section>
+
+    <section class="card">
+      <h2>材质参数 <span class="tag">当前物体</span></h2>
+      <div class="row">
+        <label for="matColor">漫反射颜色 k<sub>d</sub></label>
+        <input type="color" id="matColor" value="#cccccc" />
+      </div>
+      <div class="row">
+        <label for="matKa">环境光强度 k<sub>a</sub></label>
+        <input type="range" id="matKa" min="0" max="1" step="0.01" value="0.3" />
+        <output class="val" id="matKaOut">0.30</output>
+      </div>
+      <div class="row">
+        <label for="matKs">镜面强度 k<sub>s</sub></label>
+        <input type="range" id="matKs" min="0" max="2" step="0.01" value="0.4" />
+        <output class="val" id="matKsOut">0.40</output>
+      </div>
+      <div class="row">
+        <label for="matShin">高光指数 n</label>
+        <input type="range" id="matShin" min="1" max="256" step="1" value="48" />
+        <output class="val" id="matShinOut">48</output>
+      </div>
+      <div class="row">
+        <label for="matTex">位图纹理</label>
+        <input type="checkbox" id="matTex" />
+      </div>
+      <div class="row">
+        <label for="matRefl">环境贴图反射率</label>
+        <input type="range" id="matRefl" min="0" max="1" step="0.01" value="0" />
+        <output class="val" id="matReflOut">0.00</output>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Phong 三分量开关</h2>
+      <div class="row checks">
+        <label><input type="checkbox" id="chkAmbient" checked /> 环境</label>
+        <label><input type="checkbox" id="chkDiffuse" checked /> 漫反射</label>
+        <label><input type="checkbox" id="chkSpecular" checked /> 镜面</label>
+      </div>
+      <p class="hint">快捷键 <b>1</b> / <b>2</b> / <b>3</b> 单独切换，<b>A</b> 恢复全开。</p>
+    </section>
+
+    <section class="card">
+      <h2>光源</h2>
+      <div class="row">
+        <label for="dirInt">方向光强度</label>
+        <input type="range" id="dirInt" min="0" max="3" step="0.01" value="1.05" />
+        <output class="val" id="dirIntOut">1.05</output>
+      </div>
+      <div class="row">
+        <label for="pointInt">点光源强度</label>
+        <input type="range" id="pointInt" min="0" max="8" step="0.01" value="2.2" />
+        <output class="val" id="pointIntOut">2.20</output>
+      </div>
+      <div class="row">
+        <label for="pointX">点光源 X</label>
+        <input type="range" id="pointX" min="-10" max="10" step="0.1" value="3" />
+        <output class="val" id="pointXOut">3.0</output>
+      </div>
+      <div class="row">
+        <label for="pointZ">点光源 Z</label>
+        <input type="range" id="pointZ" min="-10" max="10" step="0.1" value="2.2" />
+        <output class="val" id="pointZOut">2.2</output>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>阴影贴图</h2>
+      <div class="row">
+        <label for="shadowOn">启用阴影</label>
+        <input type="checkbox" id="shadowOn" checked />
+      </div>
+      <div class="row">
+        <label for="shadowSize">分辨率</label>
+        <select id="shadowSize">
+          <option value="512">512 × 512</option>
+          <option value="1024">1024 × 1024</option>
+          <option value="2048" selected>2048 × 2048</option>
+        </select>
+      </div>
+      <div class="row">
+        <label for="shadowArea">阴影相机范围</label>
+        <input type="range" id="shadowArea" min="5" max="22" step="0.5" value="14" />
+        <output class="val" id="shadowAreaOut">14.0</output>
+      </div>
+      <div class="row">
+        <label for="shadowBias">深度偏移 bias</label>
+        <input type="range" id="shadowBias" min="0" max="0.02" step="0.0005" value="0.0025" />
+        <output class="val" id="shadowBiasOut">0.0025</output>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>其他</h2>
+      <div class="row">
+        <label for="blinnOn">Blinn–Phong 变体</label>
+        <input type="checkbox" id="blinnOn" />
+      </div>
+      <div class="row">
+        <button id="btnReset" type="button">重置视角（R）</button>
+      </div>
+    </section>
+
+    <footer>
+      <span id="glInfo">WebGL 2.0</span>
+    </footer>
+  </aside>
+</div>
+
+<script src="js/mv.js"></script>
+<script src="js/gl-utils.js"></script>
+<script src="js/textures.js"></script>
+<script src="js/shaders.js"></script>
+<script src="js/geometry.js"></script>
+<script src="js/scene.js"></script>
+<script src="js/renderer.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>

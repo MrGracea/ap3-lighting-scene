@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>AP3 原理图</title>
+<style>
+  html,body{margin:0;padding:0;background:#0f1216;font-family:"Microsoft YaHei","PingFang SC",system-ui,sans-serif;}
+  .wrap{width:1120px;padding:36px 40px;box-sizing:border-box;color:#e6eaf0;}
+  h2{font-size:20px;margin:0 0 4px;font-weight:600;letter-spacing:.5px;}
+  p.sub{margin:0 0 22px;font-size:13px;color:#8b949e;}
+  .row{display:flex;align-items:center;gap:0;}
+  .box{background:#161a20;border:1px solid #2a3038;border-radius:10px;padding:14px;}
+  .cap{font-size:12px;color:#9aa4b2;text-align:center;margin-top:10px;line-height:1.5;}
+  .mono{font-family:Consolas,monospace;font-size:12px;color:#8fd0ff;}
+  .arrow{flex:1;position:relative;height:2px;background:#3a4553;margin:0 12px;}
+  .arrow:after{content:"";position:absolute;right:-1px;top:-4px;border-left:9px solid #3a4553;border-top:5px solid transparent;border-bottom:5px solid transparent;}
+  .arrow .lbl{position:absolute;left:50%;top:-26px;transform:translateX(-50%);white-space:nowrap;font-size:11.5px;color:#7fd6a8;font-family:Consolas,monospace;}
+  .hidden{display:none;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- ============ 图 1：UV 数据流 ============ -->
+  <section id="f-uv">
+    <h2>位图纹理数据流：顶点 UV → 纹理采样 → 片元颜色</h2>
+    <p class="sub">以场景中的木箱为例（box 六个面各有一组 0~1 的 UV）</p>
+
+    <div class="row">
+      <div class="box" style="width:250px">
+        <svg width="220" height="180" viewBox="0 0 220 180">
+          <defs>
+            <linearGradient id="gq" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#2b3a4d"/><stop offset="1" stop-color="#1d2733"/>
+            </linearGradient>
+          </defs>
+          <polygon points="40,140 150,140 190,40 80,40" fill="url(#gq)" stroke="#4ea1ff" stroke-width="1.6"/>
+          <circle cx="40" cy="140" r="3.5" fill="#67e8a8"/><circle cx="150" cy="140" r="3.5" fill="#67e8a8"/>
+          <circle cx="190" cy="40" r="3.5" fill="#67e8a8"/><circle cx="80" cy="40" r="3.5" fill="#67e8a8"/>
+          <text x="18" y="160" fill="#9aa4b2" font-size="11" font-family="Consolas">(0,0)</text>
+          <text x="140" y="160" fill="#9aa4b2" font-size="11" font-family="Consolas">(1,0)</text>
+          <text x="196" y="34" fill="#9aa4b2" font-size="11" font-family="Consolas">(1,1)</text>
+          <text x="48" y="30" fill="#9aa4b2" font-size="11" font-family="Consolas">(0,1)</text>
+          <text x="96" y="100" fill="#c9d6e4" font-size="12">一个面</text>
+        </svg>
+        <div class="cap">① 几何体每个顶点带 <span class="mono">aUV</span><br>（模型空间里标好的 0~1 纹理坐标）</div>
+      </div>
+
+      <div class="arrow"><span class="lbl">varying vUV（光栅化线性插值）</span></div>
+
+      <div class="box" style="width:250px">
+        <svg width="220" height="180" viewBox="0 0 220 180">
+          <rect x="20" y="20" width="180" height="140" fill="#2a1c12" stroke="#b8b8b8" stroke-width="1.4"/>
+          <g stroke="#6b4a2f" stroke-width="1">
+            <path d="M20 66 H200 M20 112 H200"/>
+          </g>
+          <g stroke="#8a5f3a" stroke-width=".8" opacity=".75">
+            <path d="M28 30 C60 44 70 22 96 34 C120 45 132 26 158 38 C176 46 186 30 198 36"/>
+            <path d="M24 78 C56 92 74 70 100 82 C124 93 140 74 166 86 C182 94 190 78 198 84"/>
+            <path d="M26 124 C58 138 76 116 102 128 C126 139 142 120 168 132 C184 140 192 124 198 130"/>
+          </g>
+          <circle cx="110" cy="89" r="5" fill="#ffd166" stroke="#fff" stroke-width="1.2"/>
+          <text x="118" y="80" fill="#ffd166" font-size="11" font-family="Consolas">uv=(0.5,0.5)</text>
+          <text x="24" y="16" fill="#8b949e" font-size="10" font-family="Consolas">s →</text>
+          <text x="204" y="26" fill="#8b949e" font-size="10" font-family="Consolas">t↓</text>
+        </svg>
+        <div class="cap">② <span class="mono">texture(uTexture, vUV * uUvRepeat)</span><br>在纹理空间中取该点的纹素</div>
+      </div>
+
+      <div class="arrow"><span class="lbl">vec3 texel</span></div>
+
+      <div class="box" style="width:250px">
+        <svg width="220" height="180" viewBox="0 0 220 180">
+          <rect x="24" y="30" width="172" height="118" rx="6" fill="#a9743f" stroke="#c98f56"/>
+          <rect x="34" y="42" width="152" height="94" fill="none" stroke="#8a5a2e" stroke-dasharray="4 4"/>
+          <text x="52" y="96" fill="#3a2413" font-size="13">base = 颜色 × 纹素</text>
+        </svg>
+        <div class="cap">③ 片元颜色 = 材质基色 × 纹素<br>再进入 Phong 光照计算</div>
+      </div>
+    </div>
+
+    <p class="sub" style="margin-top:22px">
+      UV 的 <b>采样密度</b>由 <span class="mono">uUvRepeat</span> 控制：地面 4×4、砖墙 5×2、木箱 1×1。
+      纹理必须设成 <span class="mono">gl.REPEAT</span>，否则 UV 超出 0~1 的部分会被边缘像素拉成一片纯色。
+    </p>
+  </section>
+
+  <!-- ============ 图 2：阴影两遍渲染 ============ -->
+  <section id="f-shadow" class="hidden">
+    <h2>阴影贴图：两遍渲染</h2>
+    <p class="sub">第一遍只看深度，第二遍查表比较</p>
+
+    <div class="row">
+      <div class="box" style="width:320px">
+        <svg width="290" height="190" viewBox="0 0 290 190">
+          <polygon points="145,26 60,150 230,150" fill="rgba(78,161,255,.10)" stroke="#4ea1ff" stroke-dasharray="5 4"/>
+          <circle cx="145" cy="30" r="7" fill="#ffd166"/>
+          <text x="158" y="34" fill="#ffd166" font-size="11">方向光相机 (lightEye)</text>
+          <rect x="96" y="150" width="100" height="6" fill="#5b6472"/>
+          <rect x="150" y="112" width="34" height="38" fill="#2a3f52" stroke="#7fb2e5"/>
+          <path d="M150 150 L184 150 L214 150" stroke="#c9d6e4" stroke-width="1"/>
+          <path d="M167 112 L167 150 L150 150" stroke="#67e8a8" stroke-dasharray="3 3" fill="none"/>
+          <text x="12" y="176" fill="#8b949e" font-size="11">深度纹理（FBO 附着 DEPTH_COMPONENT24）</text>
+        </svg>
+        <div class="cap"><b>Pass 1</b>：把光源放在原点、朝场景看<br>只渲染深度 → <span class="mono">uLightVP</span> 与深度图</div>
+      </div>
+
+      <div class="arrow"><span class="lbl">shadowMap 作为纹理</span></div>
+
+      <div class="box" style="width:320px">
+        <svg width="290" height="190" viewBox="0 0 290 190">
+          <circle cx="24" cy="40" r="7" fill="#4ea1ff"/>
+          <text x="36" y="44" fill="#7fd6ff" font-size="11">相机 eye</text>
+          <polygon points="24,40 210,70 210,120" fill="rgba(78,161,255,.08)"/>
+          <rect x="96" y="150" width="184" height="6" fill="#5b6472"/>
+          <rect x="150" y="106" width="36" height="44" fill="#2a3f52" stroke="#7fb2e5"/>
+          <path d="M186 150 L246 150" stroke="#ff8b6b" stroke-width="3"/>
+          <text x="196" y="142" fill="#ff8b6b" font-size="11">处于阴影</text>
+          <path d="M20 150 L74 150" stroke="#67e8a8" stroke-width="3"/>
+          <text x="14" y="142" fill="#67e8a8" font-size="11">受光</text>
+        </svg>
+        <div class="cap"><b>Pass 2</b>：正常渲染场景，每个片元<br>用 <span class="mono">uLightVP</span> 换算到光空间比较深度</div>
+      </div>
+    </div>
+
+    <p class="sub" style="margin-top:22px">
+      比较式：<span class="mono">proj.z - bias &gt; depth(proj.xy)</span> 判为阴影。
+      取 3×3 邻域做 PCF 平均，得到软边；<span class="mono">bias</span> 在面板可调，掠射角自动加大以抑制痤疮。
+    </p>
+  </section>
+</div>
+
+<script>
+  const f = new URLSearchParams(location.search).get('f') || 'uv';
+  document.querySelectorAll('section').forEach(s => s.classList.add('hidden'));
+  const el = document.getElementById('f-' + f);
+  if (el) el.classList.remove('hidden');
+</script>
+</body>
+</html>
